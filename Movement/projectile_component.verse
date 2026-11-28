@@ -4,6 +4,10 @@ using { /Verse.org }
 using { /Verse.org/Native }
 using { /Verse.org/SceneGraph }
 using { /Verse.org/Simulation }
+using { /Verse.org/SpatialMath }
+using { /UnrealEngine.com/Temporary/Diagnostics }
+
+using. KontUtils.Activatables
 
 <#>
     Uses keyframed movement to launch a projectile toward an end location.
@@ -23,12 +27,35 @@ using { /Verse.org/Simulation }
         * an entity with a burst sound effect and the burst_sound tag
         * an entity with a burst effect and the burst_particle tag
         * an entity with a looping effect and the looping_particle tag
-projectile_component<public> := class<final_super>(component):
+projectile_component<public> := class<final_super>(component, activatable):
+
+    DebugDraw : debug_draw = debug_draw{}
+
+    @editable
+    ProjectileVelocity:float = 50.0
+
+    @editable
+    ProjectileDistance:float = 20.0
+
+    var TargetTransform:transform = transform{}
+
+    Activate<override>():void=
+        CalculateTarget()
+        DebugDraw.DrawSphere(TargetTransform.Translation, ?Radius:=10.0, ?DrawDurationPolicy:=debug_draw_duration_policy.Persistent)
+
+    CalculateTarget():void=
+        OwningTransform := Entity.GetGlobalTransform()
+        set TargetTransform.Rotation = OwningTransform.Rotation
+        set TargetTransform.Scale = OwningTransform.Scale
+
+        OwningRotation := OwningTransform.Rotation
+        Forward := OwningRotation.GetForwardAxis()
+        set TargetTransform.Translation = OwningTransform.Translation + Forward * ProjectileDistance
 
     OnBeginSimulation<override>():void =
         (super:)OnBeginSimulation()
         Print("OnBeginSimulation")
 
     OnSimulate<override>()<suspends>:void =
-        Print("OnSimulate")
+        {}
 
