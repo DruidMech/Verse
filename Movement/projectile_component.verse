@@ -6,6 +6,8 @@ using { /Verse.org/SceneGraph }
 using { /Verse.org/Simulation }
 using { /Verse.org/SpatialMath }
 using { /UnrealEngine.com/Temporary/Diagnostics }
+using { /Verse.org/SceneGraph/KeyframedMovement }
+using { /Verse.org/Colors }
 
 using. KontUtils.Activatables
 
@@ -31,20 +33,45 @@ projectile_component<public> := class<final_super>(component, activatable):
 
     DebugDraw : debug_draw = debug_draw{}
 
-    @editable
+    @editable # cm/s
     ProjectileVelocity:float = 50.0
 
+    @editable # cm
+    ProjectileDistance:float = 200.0
+
     @editable
-    ProjectileDistance:float = 20.0
+    EasingFunction:easing_function = linear_easing_function{}
 
     var TargetTransform:transform = transform{}
 
+    ComputeDuration(InVelocity:float, InDistance:float)<computes>:float=
+        InDistance / InVelocity
+
+    BuildKeyframeDelta(
+        Duration:float, 
+        Current:transform, 
+        Target:transform, 
+        ?EasingFunc:easing_function = linear_easing_function{}):keyframed_movement_delta=
+            keyframed_movement_delta:
+                Duration := Duration
+                Easing := EasingFunc
+                Transform := transform:
+                    Translation := Target.Translation - Current.Translation
+                    Rotation := Target.Rotation * Current.Rotation.Invert()
+                    Scale := vector3{}
+
     Activate<override>():void=
         CalculateTarget()
-        DebugDraw.DrawSphere(TargetTransform.Translation, ?Radius:=10.0, ?DrawDurationPolicy:=debug_draw_duration_policy.Persistent)
+        Duration := ComputeDuration(ProjectileVelocity, ProjectileDistance)
+
+        if (MovementComp := Entity.GetComponent[keyframed_movement_component]):
+            CurrentTransform := Entity.GetLocalTransform()
+            KeyframeDelta := BuildKeyframeDelta(Duration, CurrentTransform, TargetTransform, ?EasingFunc:=EasingFunction)
+            MovementComp.SetKeyframes(array{ KeyframeDelta }, oneshot_keyframed_movement_playback_mode{} )
+            MovementComp.Play()
 
     CalculateTarget():void=
-        OwningTransform := Entity.GetGlobalTransform()
+        OwningTransform := Entity.GetLocalTransform()
         set TargetTransform.Rotation = OwningTransform.Rotation
         set TargetTransform.Scale = OwningTransform.Scale
 
@@ -57,5 +84,7 @@ projectile_component<public> := class<final_super>(component, activatable):
         Print("OnBeginSimulation")
 
     OnSimulate<override>()<suspends>:void =
-        {}
+        if (not Entity.GetComponent[keyframed_movement_component]):
+            KFMC := keyframed_movement_component{ Entity := Entity }
+            Entity.AddComponents(array{ KFMC })
 
