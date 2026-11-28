@@ -10,6 +10,8 @@ using { /Verse.org/SceneGraph/KeyframedMovement }
 using { /Verse.org/Colors }
 
 using. KontUtils.Activatables
+using. KontUtils.ForFortnite
+using. KontTags.Gameplay
 
 <#>
     Uses keyframed movement to launch a projectile toward an end location.
@@ -42,7 +44,18 @@ projectile_component<public> := class<final_super>(component, activatable):
     @editable
     EasingFunction:easing_function = linear_easing_function{}
 
+    @editable
+    ProjectileDamage:float = 5.0
+
     var TargetTransform:transform = transform{}
+
+    var HasExploded:logic = false
+
+    OnEntityEntered(InEntity:entity):void=
+        if (HasExploded?). return
+        if (FortChar := InEntity.FindFortCharacter[]):
+            FortChar.Damage(ProjectileDamage)
+        Explode()
 
     ComputeDuration(InVelocity:float, InDistance:float)<computes>:float=
         InDistance / InVelocity
@@ -60,6 +73,16 @@ projectile_component<public> := class<final_super>(component, activatable):
                     Rotation := Target.Rotation * Current.Rotation.Invert()
                     Scale := vector3{}
 
+    Explode():void=
+        Print("Boom!")
+        set HasExploded = true
+
+        spawn{ RemoveProjectile() }
+
+    RemoveProjectile()<suspends>:void=
+        Sleep(1.0)
+        Entity.RemoveFromParent()
+
     Activate<override>():void=
         CalculateTarget()
         Duration := ComputeDuration(ProjectileVelocity, ProjectileDistance)
@@ -69,6 +92,14 @@ projectile_component<public> := class<final_super>(component, activatable):
             KeyframeDelta := BuildKeyframeDelta(Duration, CurrentTransform, TargetTransform, ?EasingFunc:=EasingFunction)
             MovementComp.SetKeyframes(array{ KeyframeDelta }, oneshot_keyframed_movement_playback_mode{} )
             MovementComp.Play()
+            MovementComp.FinishedEvent.Subscribe(Explode)
+        
+        for:
+            Ent : Entity.FindDescendantEntitiesWithTag(overlap_volume)
+            OverlapComp := Ent.GetComponent[mesh_component]
+        do:
+            OverlapComp.EntityEnteredEvent.Subscribe(OnEntityEntered)
+
 
     CalculateTarget():void=
         OwningTransform := Entity.GetLocalTransform()
