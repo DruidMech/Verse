@@ -12,6 +12,7 @@ using { /Verse.org/Colors }
 using. KontUtils.Activatables
 using. KontUtils.ForFortnite
 using. KontTags.Gameplay
+using. KontUtils.ForTags
 
 <#>
     Uses keyframed movement to launch a projectile toward an end location.
@@ -76,6 +77,19 @@ projectile_component<public> := class<final_super>(component, activatable):
     Explode():void=
         Print("Boom!")
         set HasExploded = true
+
+        for:
+            LoopingParticleComp : Entity.GetDescCompsFromEntityWithTag(looping_particle, particle_system_component)
+            BurstParticleComp : Entity.GetDescCompsFromEntityWithTag(burst_particle, particle_system_component)
+            LoopingSoundComp : Entity.GetDescCompsFromEntityWithTag(looping_sound, sound_component)
+            BurstSoundComp : Entity.GetDescCompsFromEntityWithTag(burst_sound, sound_component)
+            MoveComp : Entity.FindDescendantComponents(keyframed_movement_component)
+        do:
+            LoopingParticleComp.Stop()
+            BurstParticleComp.Play()
+            LoopingSoundComp.Stop()
+            BurstSoundComp.Play()
+            MoveComp.Stop()
 
         spawn{ RemoveProjectile() }
 

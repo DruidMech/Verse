@@ -1,6 +1,13 @@
 
 KontUtils<public> := module:
 
+    # For scene events
+    ForEvents<public> := module:
+        using { /Verse.org/SceneGraph }
+
+        query_hit_event<public> := class(scene_event):
+            Hit<public>:?overlap_hit
+
     # For Fortnite-specific utilities
     ForFortnite<public> := module:
         using { /Verse.org/SceneGraph }
@@ -41,6 +48,21 @@ KontUtils<public> := module:
             @editable
             IsPeriodic:logic = true
 
+    # For tag specific functionality
+    ForTags<public> := module:
+        using { /Verse.org/SceneGraph }
+        using { /Verse.org/Simulation/Tags }
+
+        (InEntity:entity).GetDescCompsFromEntityWithTag<public>(
+            TagType:castable_subtype(tag), 
+            CompType:castable_subtype(component))<transacts>:[]CompType=
+                for:
+                    Ent : InEntity.FindDescendantEntitiesWithTag(TagType)
+                    Comp : Ent.FindDescendantComponents(CompType)
+                do:
+                    Comp
+
+
 KontTags<public> := module:
     using { /Verse.org/Simulation/Tags }
 
@@ -48,3 +70,8 @@ KontTags<public> := module:
 
     Gameplay<public> := module:
         overlap_volume<public> := class(kontraption_tag) {}
+        spawn_location<public> := class(kontraption_tag) {}
+        looping_sound<public> := class(kontraption_tag) {}
+        burst_sound<public> := class(kontraption_tag) {}
+        looping_particle<public> := class(kontraption_tag) {}
+        burst_particle<public> := class(kontraption_tag) {}
