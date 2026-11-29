@@ -75,3 +75,7 @@ KontTags<public> := module:
         burst_sound<public> := class(kontraption_tag) {}
         looping_particle<public> := class(kontraption_tag) {}
         burst_particle<public> := class(kontraption_tag) {}
+
+    ForOrbs<public> := module:
+        orb_mesh<public> := class(kontraption_tag) {}
+
