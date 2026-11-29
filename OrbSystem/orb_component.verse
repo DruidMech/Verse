@@ -13,10 +13,16 @@ using. KontUtils.Orbs
 orb_component<public> := class<final_super>(interactable_component):
 
     @editable
-    OrbColor:orb_color = orb_color.none
+    OrbColor<public>:orb_color = orb_color.none
 
     @editable
     OrbMat:?MI_Orb = false
+
+    FindColorChangeComp()<decides><transacts>:Managers.color_changer_component=
+        first:
+            ColorChangeComp : Entity.FindDescendantComponents(Managers.color_changer_component)
+        do:
+            ColorChangeComp
 
     AssignOrbMaterial()<decides><transacts>:void=
         first:
@@ -36,7 +42,9 @@ orb_component<public> := class<final_super>(interactable_component):
     OnSucceeded(Agent:agent):void = spawn. OnAgentInteract(Agent)
     OnAgentInteract(Agent:agent)<suspends>:void=
         Sleep(0.0)
-        Print("Agent interacted.")
+        
+        if (ColorChangeComp := FindColorChangeComp[], Mat := OrbMat?):
+            spawn. ColorChangeComp.StartFadeIn(Mat)
 
     OnSimulate<override>()<suspends>:void =
         SucceededEvent.Subscribe(OnSucceeded)
