@@ -61,6 +61,52 @@ KontUtils<public> := module:
                     Comp : Ent.FindDescendantComponents(CompType)
                 do:
                     Comp
+    
+    # For the Orb System
+    Orbs<public> := module:
+        using { /Verse.org/Simulation }
+        using { /Verse.org/Colors }
+        using { /Verse.org/SceneGraph }
+
+        # Enum for orb and energy colors
+        orb_color<public> := enum:
+            blue,
+            yellow,
+            red,
+            purple,
+            none
+        
+        # Struct for holding orb color information
+        orb_color_data<public> := struct<concrete>:
+
+            @editable
+            OrbColor<public> : orb_color = orb_color.none
+
+            @editable
+            LightColor : color = color{}
+
+            @editable
+            DarkColor : color = color{}
+
+            @editable
+            MinAlpha : float = 0.0
+
+            @editable
+            MaxAlpha : float = 1.0
+        
+        orb_color_config<public> := class<final_super>(component):
+
+            @editable
+            OrbColors<public>:[]orb_color_data = array{}
+
+            GetOrbColorData<public>(InOrbColor:orb_color)<decides><transacts>:orb_color_data=
+                first:
+                    Data : OrbColors
+                    Data.OrbColor = InOrbColor
+                do:
+                    Data
+
+
 
 
 KontTags<public> := module:
