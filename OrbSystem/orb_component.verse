@@ -38,15 +38,15 @@ orb_component<public> := class<final_super>(interactable_component):
 
             ColorConfig : Entity.FindDescendantComponents(orb_color_config)
             OrbColorData := ColorConfig.GetOrbColorData[OrbColor]
-            Alpha := if ( FindEnergy[] ) then OrbColorData.MaxAlpha else OrbColorData.MinAlpha
+            Alpha := if ( FindEnergy[Entity] ) then OrbColorData.MaxAlpha else OrbColorData.MinAlpha
         do:
             set Mesh.Material_0 = Mat
             set Mat.LightColor = OrbColorData.LightColor
             set Mat.DarkColor = OrbColorData.DarkColor
             set Mat.Alpha = Alpha
     
-    FindEnergy()<decides><transacts>:entity=
-        first (Ent : Entity.FindDescendantEntitiesWithTag(energy)). Ent
+    FindEnergy(InEntity:entity)<decides><transacts>:entity=
+        first (Ent : InEntity.FindDescendantEntitiesWithTag(energy)). Ent
 
     AddEnergy(Energy:entity):void=
         SphereOrigin := entity_origin{ Entity := Entity }
@@ -73,11 +73,20 @@ orb_component<public> := class<final_super>(interactable_component):
     OnSucceeded(Agent:agent):void = spawn. OnAgentInteract(Agent)
     OnAgentInteract(Agent:agent)<suspends>:void=
         Sleep(0.0)
-
-        # TODO: Add or remove energy
-        
-        if (ColorChangeComp := FindColorChangeComp[], Mat := OrbMat?):
-            spawn. ColorChangeComp.StartFadeIn(Mat)
+        if (FortChar := Agent.GetFortCharacter[], ColorChangeComp := FindColorChangeComp[], Mat := OrbMat?):
+            if:
+                OrbEnergy := FindEnergy[Entity] # energy exists on this orb
+                not FindEnergy[FortChar.GetEntity[]] # FortChar doesn't have any energy
+            then:
+                MoveEnergyToFortChar(FortChar, OrbEnergy)
+                spawn. ColorChangeComp.StartFadeOut(Mat)
+            else if:
+                FortCharEnergy := FindEnergy[FortChar.GetEntity[]] # FortChar has energy
+                FortEnergyColor := FortCharEnergy.GetComponent[energy_component].OrbColor
+                FortEnergyColor = OrbColor
+            then: # add enegy to this orb. Send event to anyone listening
+                AddEnergy(FortCharEnergy)
+                spawn. ColorChangeComp.StartFadeIn(Mat)
 
     OnSimulate<override>()<suspends>:void =
         SucceededEvent.Subscribe(OnSucceeded)
