@@ -13,6 +13,19 @@ using. DungeonKit.Meshes.DevTools
 using. KontUtils.Orbs
 using. KontUtils.ForGameplay
 
+<#>
+    Interaction component for orbs
+        * Owning entity needs a mesh (with collision)
+        * Orb mesh must have the orb_mesh tag
+        * Orb mesh must be a SM_Sphere_25
+        * Owning entity must have an orb_color_config
+        * OrbMat is set to MI_Orb in the details panel
+    Upon interaction, either moves its energy to the fort character,
+        or takes energy from the fort character. Colors must match
+    Owning entity can have energy or start without energy
+    An entity with an energy_component attached to the owning entity
+        is what constitutes "having energy"
+
 orb_component<public> := class<final_super>(interactable_component):
 
     ReceivedEnergy<public> : event() = event(){}
