@@ -37,6 +37,7 @@ KontUtils<public> := module:
     # Related to gameplay mechanics
     ForGameplay<public> := module:
         using { /Verse.org/Simulation }
+        using { /Verse.org/SpatialMath }
 
         damage_params<public> := struct<concrete>:
             @editable
@@ -47,6 +48,15 @@ KontUtils<public> := module:
 
             @editable
             IsPeriodic:logic = true
+
+        IdentityTransform<public>():transform=
+            transform:
+                Translation := vector3{}
+                Rotation := rotation{}
+                Scale := vector3:
+                    Forward := 1.0
+                    Left := 1.0
+                    Up := 1.0
 
     # For tag specific functionality
     ForTags<public> := module:
@@ -124,4 +134,5 @@ KontTags<public> := module:
 
     ForOrbs<public> := module:
         orb_mesh<public> := class(kontraption_tag) {}
+        energy<public> := class(kontraption_tag) {}
 

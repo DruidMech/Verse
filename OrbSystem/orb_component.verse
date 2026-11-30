@@ -4,13 +4,19 @@ using { /Verse.org }
 using { /Verse.org/Native }
 using { /Verse.org/SceneGraph }
 using { /Verse.org/Simulation }
+using { /Fortnite.com/Characters }
+using { /Verse.org/SpatialMath }
 
 using. Shared.Materials
 using. KontTags.ForOrbs
 using. DungeonKit.Meshes.DevTools
 using. KontUtils.Orbs
+using. KontUtils.ForGameplay
 
 orb_component<public> := class<final_super>(interactable_component):
+
+    ReceivedEnergy<public> : event() = event(){}
+    LostEnergy<public> : event() = event(){}
 
     @editable
     OrbColor<public>:orb_color = orb_color.none
@@ -32,16 +38,43 @@ orb_component<public> := class<final_super>(interactable_component):
 
             ColorConfig : Entity.FindDescendantComponents(orb_color_config)
             OrbColorData := ColorConfig.GetOrbColorData[OrbColor]
+            Alpha := if ( FindEnergy[] ) then OrbColorData.MaxAlpha else OrbColorData.MinAlpha
         do:
             set Mesh.Material_0 = Mat
             set Mat.LightColor = OrbColorData.LightColor
             set Mat.DarkColor = OrbColorData.DarkColor
-            set Mat.Alpha = OrbColorData.MinAlpha
+            set Mat.Alpha = Alpha
+    
+    FindEnergy()<decides><transacts>:entity=
+        first (Ent : Entity.FindDescendantEntitiesWithTag(energy)). Ent
 
+    AddEnergy(Energy:entity):void=
+        SphereOrigin := entity_origin{ Entity := Entity }
+        Entity.AddEntities(array{ Energy })
+        Energy.SetOrigin(SphereOrigin)
+        Energy.SetLocalTransform(IdentityTransform())
+        ReceivedEnergy.Signal()
+
+    MoveEnergyToFortChar(FortChar:fort_character, Energy:entity):void=
+        if:
+            FortEnt := FortChar.GetEntity[]
+            FortOrigin := entity_origin{ Entity := FortEnt}
+        then:
+            FortEnt.AddEntities(array{ Energy })
+            Energy.SetOrigin(FortOrigin)
+
+            NewTransform := transform:
+                Translation := vector3{Up:=50.0}
+                Rotation := rotation{}
+                Scale := Energy.GetLocalTransform().Scale
+            Energy.SetLocalTransform(NewTransform)
+            LostEnergy.Signal()
 
     OnSucceeded(Agent:agent):void = spawn. OnAgentInteract(Agent)
     OnAgentInteract(Agent:agent)<suspends>:void=
         Sleep(0.0)
+
+        # TODO: Add or remove energy
         
         if (ColorChangeComp := FindColorChangeComp[], Mat := OrbMat?):
             spawn. ColorChangeComp.StartFadeIn(Mat)
