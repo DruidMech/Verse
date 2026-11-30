@@ -22,7 +22,6 @@ damage_volume_component<public> := class<final_super>(component):
     @editable
     DamageParams : damage_params = damage_params{}
 
-
     CauseDamage(InEntity:entity, InDamage:float):void=
         if (FortChar := InEntity.FindFortCharacter[]):
             FortChar.Damage(InDamage)

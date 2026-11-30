@@ -75,7 +75,6 @@ projectile_component<public> := class<final_super>(component, activatable):
                     Scale := vector3{}
 
     Explode():void=
-        Print("Boom!")
         set HasExploded = true
 
         for:
@@ -97,6 +96,7 @@ projectile_component<public> := class<final_super>(component, activatable):
         Sleep(1.0)
         Entity.RemoveFromParent()
 
+    Deactivate<override>():void={}
     Activate<override>():void=
         CalculateTarget()
         Duration := ComputeDuration(ProjectileVelocity, ProjectileDistance)
@@ -123,10 +123,6 @@ projectile_component<public> := class<final_super>(component, activatable):
         OwningRotation := OwningTransform.Rotation
         Forward := OwningRotation.GetForwardAxis()
         set TargetTransform.Translation = OwningTransform.Translation + Forward * ProjectileDistance
-
-    OnBeginSimulation<override>():void =
-        (super:)OnBeginSimulation()
-        Print("OnBeginSimulation")
 
     OnSimulate<override>()<suspends>:void =
         if (not Entity.GetComponent[keyframed_movement_component]):

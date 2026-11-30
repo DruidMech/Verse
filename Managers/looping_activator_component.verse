@@ -5,6 +5,8 @@ using { /Verse.org/Random }
 
 using. KontUtils.Activatables
 
+using { /UnrealEngine.com/Temporary/Curves }
+
 # Periodically loops over descendant activatables and calls Activate()
 looping_activator_component<public> := class<final_super>(component):
 

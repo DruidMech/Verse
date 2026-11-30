@@ -14,6 +14,7 @@ skel_mesh_anim_component<public> := class<final_super>(component, activatable):
     @editable
     SkeletalAnimation:?skeletal_animation = false
 
+    Deactivate<override>():void={}
     Activate<override>():void=
         if:
             SkelMesh := Entity.GetComponent[mesh_component]

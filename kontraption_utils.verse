@@ -26,6 +26,7 @@ KontUtils<public> := module:
 
         activatable<public> := interface:
             Activate<public>():void
+            Deactivate<public>():void
 
         (InEntity:entity).FindDescendantActivatables<public>()<transacts>:[]activatable=
             for:

@@ -13,6 +13,7 @@ spawner_component<public> := class<final_super>(component, activatable):
     @editable
     EntityType : concrete_subtype(entity) = false
 
+    Deactivate<override>():void={}
     Activate<override>():void=
         SpawnEntity()
 
@@ -21,6 +22,8 @@ spawner_component<public> := class<final_super>(component, activatable):
             SpawnedEntity := EntityType{}
             Entity.AddEntities(array{ SpawnedEntity })
             SpawnedEntity.SetGlobalTransform(SpawnLocEnt.GetGlobalTransform())
+            for (Act : SpawnedEntity.FindDescendantActivatables()):
+                Act.Activate()
             
 
 

@@ -27,6 +27,7 @@ simple_movement_component<public> := class<final_super>(component, activatable):
 
     var CanPlay:logic = true
 
+    Deactivate<override>():void={}
     Activate<override>():void = Play()
 
     Play<public>():void=
